@@ -172,6 +172,20 @@ header{display:flex;align-items:center;gap:18px;height:56px;border-bottom:1px so
   .add .hint{display:none}
 }
 @media (prefers-reduced-motion:reduce){.tg::after{transition:none}}
+#sync{color:var(--dim);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#sync::before{content:"";width:6px;height:6px;border-radius:50%;background:#444}
+#sync.ok::before{background:#3ecf8e}#sync.busy::before{background:var(--acc2)}#sync.err{color:#ff7a6b}#sync.err::before{background:#ff4d3d}
+.dlg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px}
+.dlg.on{display:grid}
+.dlg form{width:min(460px,100%);background:#101010;border:1px solid var(--line2);border-radius:14px;padding:20px}
+.dlg h3{margin:0 0 4px;font-size:17px}
+.dlg p{margin:0 0 14px;color:var(--mut);font-size:13px}
+.dlg label{display:block;font-size:13px;color:#ccc;margin:10px 0 4px}
+.dlg input{width:100%;height:42px;background:#0a0a0a;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font-size:16px}
+.dlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.dlg .row button{height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line2)}
+.dlg .row .pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.dlg .msg{min-height:20px;font-size:13px;margin-top:10px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -180,11 +194,13 @@ header{display:flex;align-items:center;gap:18px;height:56px;border-bottom:1px so
   <div class="logo">H.O.O.K</div>
   <div class="tag">훜선장 브리지 · 후크콘텐츠 · 인플루언서 칼리지 · 트롯뉴스</div>
   <div class="clock mono"><span class="d" id="clkD"></span><span id="clkT"></span></div>
-  <span class="sample">예시 데이터로 시작</span>
+  <span id="sync">로컬 저장</span>
   <button class="hb" id="bell" aria-label="오늘 마감"><svg class="i"><use href="#i-bell"/></svg><span class="dot" id="bellDot"></span></button>
   <div style="position:relative">
     <button class="hb" id="setBtn" aria-label="설정"><svg class="i"><use href="#i-gear"/></svg></button>
     <div class="menu" id="menu">
+      <button data-m="gh">깃허브 동기화 설정</button>
+      <button data-m="pull">깃허브에서 다시 불러오기</button>
       <button data-m="copy">데이터 JSON 복사</button>
       <button data-m="sample">예시 데이터로 되돌리기</button>
       <button data-m="clear">모두 비우기</button>
@@ -247,6 +263,15 @@ header{display:flex;align-items:center;gap:18px;height:56px;border-bottom:1px so
 </main>
 </div>
 
+<div class="dlg" id="ghDlg"><form id="ghForm">
+  <h3>깃허브 동기화</h3>
+  <p>할 일·일정·프로젝트 같은 기록을 비공개 저장소의 JSON 파일 하나에 저장합니다. 토큰은 이 브라우저에만 보관되고 화면 코드에는 들어가지 않습니다.</p>
+  <label for="ghRepo">저장소 (소유자/이름, 반드시 비공개)</label><input id="ghRepo" placeholder="hookfilm-ai/bridge-data" autocomplete="off">
+  <label for="ghPath">파일 경로</label><input id="ghPath" placeholder="data.json" autocomplete="off">
+  <label for="ghTok">개인 접근 토큰 (Fine-grained, 해당 저장소 Contents 읽기·쓰기만)</label><input id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off">
+  <div class="msg" id="ghMsg"></div>
+  <div class="row"><button type="button" id="ghOff">연결 끊기</button><button type="button" id="ghCancel">닫기</button><button class="pri">연결하고 저장</button></div>
+</form></div>
 <svg width="0" height="0" style="position:absolute">
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 1.2 14H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 1.2V1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 22.8 10H23a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-3.5 1z"/></symbol>
@@ -350,7 +375,7 @@ const KEY='hook-bridge-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.todos)S=sample();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.updatedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof gh!=='undefined')gh.queue()};
 
 /* ---------- 날짜·문장 해석 ---------- */
 function when(text){
@@ -612,11 +637,61 @@ $('bell').onclick=()=>{tdF='today';[...$('tdSeg').children].forEach(x=>x.classLi
 $('setBtn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('on')};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))$('menu').classList.remove('on')});
 $('menu').onclick=async e=>{const m=e.target.dataset.m;if(!m)return;$('menu').classList.remove('on');
+  if(m==='gh'){gh.open();return}
+  if(m==='pull'){gh.pull(true);return}
   if(m==='copy'){try{await navigator.clipboard.writeText(JSON.stringify(S,null,1));say('전체 데이터를 JSON으로 복사했습니다.')}catch(x){say('이 화면에서는 클립보드 복사가 막혀 있습니다.')}}
   else{snap();S=m==='sample'?sample():{todos:[],events:[],projects:[],goals:[],routines:[],comms:[],files:[],people:[],log:[]};say(m==='sample'?'예시 데이터로 되돌렸습니다.':'모두 비웠습니다. 필요하면 되돌리기를 누르세요.',true);commit()}};
 
-function commit(){save();renderTodos();renderCal();renderProjects();renderBottom();renderLegend();renderReply();if(selCat>=0){const i=selCat;selCat=-1;pick(i)}}
-commit();
+function commit(local){if(!local)save();renderTodos();renderCal();renderProjects();renderBottom();renderLegend();renderReply();if(selCat>=0){const i=selCat;selCat=-1;pick(i)}}
+/* ---------- 깃허브 동기화 ---------- */
+const GKEY='hook-bridge-gh';
+const b64e=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s)};
+const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const gh={cfg:null,sha:null,timer:null,busy:false,dirty:false,
+  load(){try{this.cfg=JSON.parse(localStorage.getItem(GKEY))}catch(e){}},
+  url(){const c=this.cfg;return `https://api.github.com/repos/${c.repo}/contents/${c.path.split('/').map(encodeURIComponent).join('/')}`},
+  async req(method,body){const r=await fetch(this.url()+(method==='GET'?'?t='+Date.now():''),{method,headers:{Authorization:'Bearer '+this.cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+    const j=await r.json().catch(()=>({}));return {ok:r.ok,status:r.status,j}},
+  mark(cls,t){const el=$('sync');el.className=cls;el.textContent=t},
+  why(st){return st===401?'토큰이 틀렸거나 만료됐습니다':st===403?'토큰에 이 저장소 쓰기 권한이 없습니다':st===404?'저장소를 찾을 수 없습니다(이름·권한 확인)':'깃허브 응답 오류 '+st},
+  async pull(force){
+    if(!this.cfg)return say('먼저 설정에서 깃허브를 연결해 주세요.');
+    this.mark('busy','불러오는 중');
+    try{const r=await this.req('GET');
+      if(r.status===404&&this.sha===null){const rr=await fetch(`https://api.github.com/repos/${this.cfg.repo}`,{headers:{Authorization:'Bearer '+this.cfg.token}});
+        if(!rr.ok)throw new Error(this.why(rr.status));const info=await rr.json();
+        if(!info.private)throw new Error('공개 저장소입니다. 비공개 저장소만 연결할 수 있습니다');
+        this.dirty=true;await this.push();return true}
+      if(!r.ok)throw new Error(this.why(r.status));
+      const remote=JSON.parse(b64d(r.j.content));const changed=r.j.sha!==this.sha;this.sha=r.j.sha;
+      if(changed&&(force||(remote.updatedAt||0)>(S.updatedAt||0))&&!this.dirty){S=remote;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}commit(true);if(force)say('깃허브에 저장된 내용을 불러왔습니다.')}
+      else if((S.updatedAt||0)>(remote.updatedAt||0)){this.dirty=true;await this.push();return true}
+      this.mark('ok','깃허브 '+new Date().toTimeString().slice(0,5));return true}
+    catch(e){this.mark('err','동기화 실패');say('깃허브 동기화 실패: '+e.message);return false}},
+  queue(){if(!this.cfg)return;this.dirty=true;this.mark('busy','저장 대기');clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),1500)},
+  async push(retry){
+    if(!this.cfg||this.busy)return;this.busy=true;this.dirty=false;this.mark('busy','저장 중');
+    try{const body={message:'bridge: '+new Date().toLocaleString('ko-KR'),content:b64e(JSON.stringify(S,null,1)),branch:this.cfg.branch||undefined};if(this.sha)body.sha=this.sha;
+      let r=await this.req('PUT',body);
+      if((r.status===409||r.status===422)&&!retry){const g=await this.req('GET');if(g.ok){this.sha=g.j.sha;this.busy=false;return this.push(true)}}
+      if(!r.ok)throw new Error(this.why(r.status));
+      this.sha=r.j.content.sha;this.mark('ok','깃허브 '+new Date().toTimeString().slice(0,5));
+      if(retry)say('다른 기기에서 먼저 저장한 내용이 있었지만, 지금 화면 기준으로 덮어썼습니다.')}
+    catch(e){this.dirty=true;this.mark('err','저장 실패');say('깃허브 저장 실패: '+e.message+'. 기록은 이 브라우저에 남아 있습니다.')}
+    this.busy=false;if(this.dirty)this.queue()},
+  open(){const c=this.cfg||{};$('ghRepo').value=c.repo||'';$('ghPath').value=c.path||'data.json';$('ghTok').value=c.token||'';$('ghMsg').textContent=location.protocol==='https:'&&!/github\.io|leejinho\.com|localhost/.test(location.host)?'이 주소에서는 외부 연결이 막혀 있을 수 있습니다. leejinho.com/bridge 에서 여세요.':'';$('ghDlg').classList.add('on');$('ghRepo').focus()}
+};
+$('ghCancel').onclick=()=>$('ghDlg').classList.remove('on');
+$('ghOff').onclick=()=>{try{localStorage.removeItem(GKEY)}catch(e){}gh.cfg=null;gh.sha=null;gh.mark('','로컬 저장');$('ghDlg').classList.remove('on');say('깃허브 연결을 끊었습니다. 저장소의 파일은 그대로 남아 있습니다.')};
+$('ghForm').onsubmit=async e=>{e.preventDefault();
+  const repo=$('ghRepo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),path=$('ghPath').value.trim()||'data.json',token=$('ghTok').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){$('ghMsg').textContent='저장소는 소유자/이름 형식으로, 토큰은 빈칸 없이 적어 주세요.';return}
+  gh.cfg={repo,path,token};gh.sha=null;$('ghMsg').textContent='연결 확인 중…';
+  if(await gh.pull(false)){try{localStorage.setItem(GKEY,JSON.stringify(gh.cfg))}catch(x){}$('ghDlg').classList.remove('on');say(`${repo}/${path}와 동기화를 시작했습니다.`)}
+  else{$('ghMsg').textContent=$('sync').className==='err'?S.log[0].t:'연결하지 못했습니다.';gh.cfg=null}};
+addEventListener('focus',()=>{if(gh.cfg&&!gh.busy&&!gh.dirty)gh.pull(false)});
+commit(true);
+gh.load();if(gh.cfg)gh.pull(false);
 }
 </script>
 </body>
